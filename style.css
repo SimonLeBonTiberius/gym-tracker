@@ -74,3 +74,5 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .chart .pt{fill:var(--orange);stroke:var(--card);stroke-width:2}
 .chart .cross{stroke:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.steps{margin:12px 0;padding-left:22px}
+.steps svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

@@ -1,5 +1,5 @@
 // Uso offline: risponde dalla cache e intanto scarica la versione nuova, visibile all'apertura successiva.
-const CACHE = "gym-tracker-v1";
+const CACHE = "gym-tracker-v2";
 const FILES = ["./", "index.html", "style.css", "program.js", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())

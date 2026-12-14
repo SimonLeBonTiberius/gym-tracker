@@ -329,7 +329,8 @@ const A = {
     if (T.end) { T.left = left(); T.end = null; } else T.end = Date.now() + T.left * 1000;
     syncTimer();
   },
-  tx: () => { T = null; syncTimer(); }
+  tx: () => { T = null; syncTimer(); },
+  later: laterInstall, install: doInstall
 };
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-act]"); if (!b) return;
@@ -356,6 +357,28 @@ document.addEventListener("submit", ev => {
   $("#sheet").close(); changed();
 });
 
-render(); drawTimer(); tick(); wake();
+// ---------- Invito a installare ----------
+// iOS non permette di avviare l'installazione da codice: lì si mostrano i passaggi. Altrove si usa la richiesta del browser.
+const IKEY = "gymtracker.installAsk", UA = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const installed = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+let installEv = null;
+function askInstall() {
+  if (installed() || $("#sheet").open || Date.now() < (load(IKEY) || 0)) return;
+  if (!isIOS && !installEv) return;
+  $("#sheet").innerHTML = `<h3>Installa Gym Tracker</h3><p class="sm mut">Avrai l'icona sul telefono e l'app a schermo intero, anche senza rete.</p>
+  ${isIOS ? `<ol class="steps"><li>Tocca <b>Condividi</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> (se non lo vedi, è nel menu <b>⋯</b>)</li>
+    <li>Scegli <b>Aggiungi alla schermata Home</b></li><li>Apri l'app dalla nuova icona</li></ol>
+    <p class="xs mut">Fallo prima di registrare allenamenti: i dati inseriti qui non passano all'icona. Se la voce non c'è, apri il link in Safari.</p>`
+    : '<button class="btn" data-act="install">Installa</button>'}
+  <button class="btn plain" data-act="later">${isIOS ? "Ho capito" : "Non ora"}</button>`;
+  $("#sheet").showModal();
+}
+// Dopo la chiusura non lo ripropone per 7 giorni.
+function laterInstall() { try { localStorage.setItem(IKEY, Date.now() + 7 * 864e5); } catch {} $("#sheet").close(); }
+async function doInstall() { const e = installEv; installEv = null; laterInstall(); await e?.prompt(); }
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; askInstall(); });
+
+render(); drawTimer(); tick(); wake(); askInstall();
 navigator.storage?.persist?.().catch(() => {});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
